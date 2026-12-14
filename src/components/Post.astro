@@ -13,6 +13,23 @@
     const search_id = params.get("post_id");
     var update_divs = false;
 
+    function formatYouTubeUrl(rawUrl: string): string {
+        if (!rawUrl) return "";
+        
+        if (rawUrl.includes("youtube.com/embed/") || rawUrl.includes("youtube-nocookie.com/embed/")) {
+            return rawUrl;
+        }
+
+        const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+        const match = rawUrl.match(regExp);
+
+        if (match && match[1]) {
+            return "https://www.youtube.com/embed/" + match[1];
+        }
+
+        return rawUrl;
+    }
+
     fetch(
         "https://raw.githubusercontent.com/gymnasium201-kyiv/news-storage/refs/heads/main/news-storage/" +
             search_id +
@@ -112,14 +129,17 @@
                 data_to_paste +=
                     '<div class="pt-8 border-t border-slate-100"><h2 class="font-oswald text-2xl sm:text-3xl font-bold text-slate-800 mb-6 text-center flex items-center justify-center gap-2"><i class="fa-solid fa-circle-play text-brand-500"></i> Відеоматеріали</h2><div class="slideshow-container relative w-full rounded-2xl overflow-hidden bg-slate-950/5 border border-slate-200/60 p-2 sm:p-4 shadow-inner">';
                 
-                data_to_paste +=
-                    '<button type="button" class="prev font-semibold" id="video_left_slide" aria-label="Попереднє відео">&#10094;</button><button type="button" class="next font-semibold" id="video_right_slide" aria-label="Наступне відео">&#10095;</button>';
+                if (json["post_videos"].length > 1) {
+                    data_to_paste +=
+                        '<button type="button" class="prev font-semibold" id="video_left_slide" aria-label="Попереднє відео">&#10094;</button><button type="button" class="next font-semibold" id="video_right_slide" aria-label="Наступне відео">&#10095;</button>';
+                }
                 
                 var j = 0;
                 while (j < json["post_videos"].length) {
+                    const embedUrl = formatYouTubeUrl(json["post_videos"][j]);
                     data_to_paste +=
                         '<div class="myVideoSlides video-slides fade"><div class="video-responsive-wrapper rounded-xl overflow-hidden shadow-md"><iframe class="absolute top-0 left-0 w-full h-full rounded-xl" src="' +
-                        json["post_videos"][j] +
+                        embedUrl +
                         '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></div>';
                     j += 1;
                 }
